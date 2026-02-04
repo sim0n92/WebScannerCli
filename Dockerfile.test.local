@@ -1,0 +1,14 @@
+# Local test build - uses pre-built base with Playwright
+# Faster builds for local development
+# Requires: docker build -f Dockerfile.base -t cookie-scanner-base:1.0 .
+FROM cookie-scanner-base:1.0 AS test
+WORKDIR /app
+
+# Copy everything
+COPY src/ .
+
+# Restore dependencies (mostly cached in base)
+RUN dotnet restore
+
+# Run tests
+ENTRYPOINT ["dotnet", "test", "--no-restore", "--verbosity", "normal"]

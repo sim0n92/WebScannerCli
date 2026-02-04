@@ -1,20 +1,30 @@
-# Build stage - uses pre-built base with Playwright
-FROM cookie-scanner-base:1.0 AS build
+# Production image build (per Process Class Spec v1.0 Section 5.1)
+# STANDALONE - no external base image dependency
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+
+# Install PowerShell for Playwright installer
+RUN dotnet tool install --global PowerShell
+ENV PATH="${PATH}:/root/.dotnet/tools"
+
 WORKDIR /src
 
-# Copy project files (without tests)
+# Copy project files
 COPY src/CookieScanner/CookieScanner.csproj CookieScanner/
 COPY src/CookieScannerCli/CookieScannerCli.csproj CookieScannerCli/
 
-# Restore dependencies (mostly cached in base)
+# Restore dependencies
 RUN dotnet restore CookieScannerCli/CookieScannerCli.csproj
 
-# Copy source code (without tests)
+# Copy source code
 COPY src/CookieScanner/ CookieScanner/
 COPY src/CookieScannerCli/ CookieScannerCli/
 
 # Build and publish
 RUN dotnet publish CookieScannerCli/CookieScannerCli.csproj -c Release -o /app/publish
+
+# Install Playwright browsers
+WORKDIR /app/publish
+RUN pwsh -Command "./playwright.ps1 install chromium"
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/runtime:9.0 AS runtime
@@ -44,7 +54,7 @@ WORKDIR /app
 
 # Copy published app
 COPY --from=build /app/publish .
-# Copy Playwright browsers from base image
+# Copy Playwright browsers from build stage
 COPY --from=build /root/.cache/ms-playwright /root/.cache/ms-playwright
 
 # Create logs directory (per Process Class Spec)

@@ -1,5 +1,36 @@
 # Test image build (per Process Class Spec v1.0 Section 5.2)
+# STANDALONE - no external base image dependency
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS test
+
+# Install PowerShell for Playwright installer
+RUN dotnet tool install --global PowerShell
+ENV PATH="${PATH}:/root/.dotnet/tools"
+
+# Install Playwright browser dependencies (system libraries)
+RUN apt-get update && apt-get install -y \
+    libglib2.0-0 \
+    libnss3 \
+    libnspr4 \
+    libdbus-1-3 \
+    libatk1.0-0 \
+    libatk-bridge2.0-0 \
+    libatspi2.0-0 \
+    libx11-6 \
+    libxcomposite1 \
+    libxdamage1 \
+    libxext6 \
+    libxfixes3 \
+    libxrandr2 \
+    libgbm1 \
+    libdrm2 \
+    libxcb1 \
+    libxkbcommon0 \
+    libasound2 \
+    libcups2 \
+    libpango-1.0-0 \
+    libcairo2 \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # Copy everything
@@ -8,5 +39,9 @@ COPY src/ .
 # Restore dependencies
 RUN dotnet restore
 
+# Build and install Playwright browsers
+RUN dotnet build && \
+    pwsh -Command "./CookieScannerCli.Tests/bin/Debug/net9.0/playwright.ps1 install chromium"
+
 # Run tests
-ENTRYPOINT ["dotnet", "test", "--no-restore", "--verbosity", "normal"]
+ENTRYPOINT ["dotnet", "test", "--no-build", "--verbosity", "normal"]

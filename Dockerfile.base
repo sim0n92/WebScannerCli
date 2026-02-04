@@ -1,0 +1,25 @@
+# Base image with .NET SDK + Playwright pre-installed
+# Build once: docker build -f Dockerfile.base -t cookie-scanner-base:1.0 .
+FROM mcr.microsoft.com/dotnet/sdk:9.0
+
+# Install PowerShell for Playwright installer
+RUN dotnet tool install --global PowerShell
+ENV PATH="${PATH}:/root/.dotnet/tools"
+
+# Create temp project to install Playwright
+WORKDIR /playwright-setup
+RUN dotnet new console -n temp && \
+    cd temp && \
+    dotnet add package Microsoft.Playwright --version 1.49.0 && \
+    dotnet build && \
+    pwsh -Command "./bin/Debug/net9.0/playwright.ps1 install chromium" && \
+    cd .. && \
+    rm -rf temp
+
+# Pre-cache common NuGet packages
+WORKDIR /nuget-cache
+COPY src/CookieScanner/CookieScanner.csproj CookieScanner/
+COPY src/CookieScannerCli/CookieScannerCli.csproj CookieScannerCli/
+RUN dotnet restore CookieScannerCli/CookieScannerCli.csproj || true
+
+WORKDIR /src

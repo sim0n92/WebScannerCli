@@ -1,0 +1,46 @@
+{
+  "mcpServers": { 
+    "brave-search": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-brave-search"
+      ],
+      "env": {
+        "BRAVE_API_KEY": "..."
+      }
+    },
+    "vs-mcp": {
+      "type": "http",
+      "url": "http://localhost:3001/sdk/"
+    },
+    "cvm": {
+      "command": "npx",
+      "args": [ "-y", "cvm-server@latest" ],
+      "env": {
+        "CVM_STORAGE_TYPE": "file",
+        "CVM_DATA_DIR": ".cvm",
+        "CVM_LOG_LEVEL": "info",
+        "CVM_SANDBOX_PATHS": "<path1>,<path2>"
+      }
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--no-sandbox",
+        "--disable-setuid-sandbox"
+      ],
+      "env": {
+        
+      }
+    },
+    "nx-mcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["nx-mcp@latest"]
+    }
+  }
+}

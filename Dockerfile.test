@@ -1,0 +1,12 @@
+# Test image build (per Process Class Spec v1.0 Section 5.2)
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS test
+WORKDIR /app
+
+# Copy everything
+COPY src/ .
+
+# Restore dependencies
+RUN dotnet restore
+
+# Run tests
+ENTRYPOINT ["dotnet", "test", "--no-restore", "--verbosity", "normal"]

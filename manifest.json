@@ -1,0 +1,123 @@
+{
+  "$schema": "https://example.com/process-class-manifest-v1.schema.json",
+  "specVersion": "1.0",
+  "type": "stdin",
+  "name": "cookie-scanner",
+  "version": "1.5.0",
+  "description": "Scans websites for cookies, consent banners, SEO, performance and legislative compliance analysis",
+  "author": "FancySoft",
+  "input": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "description": "URL of the website to scan"
+      },
+      "maxPages": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "default": 100,
+        "description": "Maximum number of pages to crawl for SEO analysis"
+      },
+      "geminiApiKey": {
+        "type": "string",
+        "description": "Gemini API key for AI-powered legislative compliance analysis (optional)"
+      }
+    },
+    "required": ["url"]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "url": { "type": "string" },
+      "scanDate": { "type": "string", "format": "date-time" },
+      "hasConsentBanner": { "type": "boolean" },
+      "consentBanner": { "type": "object" },
+      "cookiesBeforeConsent": { "type": "array" },
+      "cookiesAfterAccept": { "type": "array" },
+      "cookiesAfterReject": { "type": "array" },
+      "scriptsBeforeConsent": { "type": "array" },
+      "scriptsAfterAccept": { "type": "array" },
+      "googleConsentMode": { "type": "object" },
+      "summary": { "type": "object" },
+      "seo": {
+        "type": "object",
+        "description": "SEO analysis results for entire website",
+        "properties": {
+          "summary": {
+            "type": "object",
+            "properties": {
+              "averageScore": { "type": "integer" },
+              "pagesScanned": { "type": "integer" },
+              "pagesWithErrors": { "type": "integer" },
+              "pagesWithWarnings": { "type": "integer" },
+              "topIssues": { "type": "array" },
+              "robotsTxt": { "type": "object" },
+              "sitemap": { "type": "object" }
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": { "type": "string" },
+                "score": { "type": "integer" },
+                "issues": { "type": "array" }
+              }
+            }
+          }
+        }
+      },
+      "performance": {
+        "type": "object",
+        "description": "Performance analysis results with Core Web Vitals",
+        "properties": {
+          "summary": {
+            "type": "object",
+            "properties": {
+              "averageScore": { "type": "integer" },
+              "pagesAnalyzed": { "type": "integer" },
+              "coreWebVitals": { "type": "object" }
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": { "type": "string" },
+                "score": { "type": "integer" },
+                "metrics": { "type": "object" },
+                "resources": { "type": "object" },
+                "issues": { "type": "array" }
+              }
+            }
+          }
+        }
+      },
+      "legislative": {
+        "type": "object",
+        "description": "Legislative/GDPR compliance analysis results",
+        "properties": {
+          "complianceScore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "privacyPolicy": { "type": "object" },
+          "cookiePolicy": { "type": "object" },
+          "consentBannerIssues": { "type": "array" },
+          "recommendations": { "type": "array" }
+        }
+      }
+    }
+  },
+  "execution": {
+    "timeout": 120,
+    "memoryLimit": "1Gi",
+    "cpuLimit": "2"
+  }
+}

@@ -1,0 +1,5 @@
+.cvm/
+# Test artifacts
+test/fake-project/
+trash/
+

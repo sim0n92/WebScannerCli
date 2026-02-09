@@ -3,7 +3,7 @@
   "specVersion": "1.0",
   "type": "stdin",
   "name": "cookie-scanner",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Scans websites for cookies, consent banners, SEO, performance and legislative compliance analysis",
   "author": "FancySoft",
   "input": {
@@ -24,6 +24,22 @@
       "geminiApiKey": {
         "type": "string",
         "description": "Gemini API key for AI-powered legislative compliance analysis (optional)"
+      },
+      "modules": {
+        "type": "object",
+        "description": "Enable/disable individual scan modules (all enabled by default)",
+        "properties": {
+          "cookies": { "type": "boolean", "default": true },
+          "seo": { "type": "boolean", "default": true },
+          "performance": { "type": "boolean", "default": true },
+          "legislative": { "type": "boolean", "default": true }
+        }
+      },
+      "discoveryLimit": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "description": "Number of URLs to discover via crawling before scan (0 = disabled)"
       }
     },
     "required": ["url"]
@@ -112,6 +128,15 @@
           "consentBannerIssues": { "type": "array" },
           "recommendations": { "type": "array" }
         }
+      },
+      "error": {
+        "type": "string",
+        "description": "Error message if scan failed"
+      },
+      "discoveredUrls": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "URLs discovered via crawling (only when discoveryLimit > 0)"
       }
     }
   },
